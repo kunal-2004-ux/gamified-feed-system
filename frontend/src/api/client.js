@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // Create an Axios instance with default config
 const client = axios.create({
-    baseURL: 'http://localhost:8000/api/',
+    baseURL: import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api/` : 'http://localhost:8000/api/',
     timeout: 5000,
     headers: {
         'Content-Type': 'application/json',
@@ -15,13 +15,11 @@ const client = axios.create({
 client.interceptors.request.use((config) => {
     // We assume the backend is using Basic Auth or Session Auth 
     // mapped to a specific user for testing. 
-    // For this demo, let's assume we are logged in as 'admin'.
-    // NOTE: This requires the backend to accept Basic Auth or we need a login page.
-    // For simplicity, we'll try basic auth with admin:admin
+    // For this demo, let's assume we are logged in as 'alice' (seeded user).
     // If that fails, we'd add a login page.
     config.auth = {
-        username: 'admin',
-        password: 'password123'
+        username: 'alice',
+        password: 'password'
     };
     return config;
 });

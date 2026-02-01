@@ -5,9 +5,9 @@ from django.contrib.contenttypes.models import ContentType
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 
-from .models import Like
+from .models import Like, Post
 from .services import fetch_post_data, get_daily_leaderboard
 from .serializers import PostDetailSerializer
 
@@ -16,6 +16,8 @@ class PostRetrieveView(APIView):
     Returns a single Post with its fully nested comment tree.
     Optimized to use exactly 2 DB queries.
     """
+    permission_classes = [AllowAny]
+
     def get(self, request, pk=None):
         # 1. Fetch Post + Flat Comments (2 Queries)
         post, flat_comments = fetch_post_data(pk)
@@ -81,6 +83,8 @@ class LeaderboardView(APIView):
     Returns Top 5 Users by Karma (Last 24h).
     Dynamically calculated.
     """
+    permission_classes = [AllowAny]
+
     def get(self, request):
         results = get_daily_leaderboard()
         return Response(results)
@@ -89,6 +93,8 @@ class PostListView(APIView):
     """
     Returns a list of all posts (summary only).
     """
+    permission_classes = [AllowAny]
+
     def get(self, request):
         posts = Post.objects.all().order_by('-created_at')[:20]
         # We can reuse the same serializer or a lighter one. 
